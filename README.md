@@ -29,6 +29,11 @@ flask_library_system/
 │   └── static/              # CSS
 ├── docs/
 │   └── api.md               # API reference (markdown)
+├── infra/
+│   └── terraform/           # Local Docker-based Terraform deployment
+├── .github/
+│   └── workflows/ci.yml     # CI workflow: test + Docker build
+├── Dockerfile               # Container image definition
 ├── tests/                   # pytest suites
 ├── manage.py                # Flask entrypoint + migrations hook
 ├── requirements.txt
@@ -88,6 +93,62 @@ flask shell -c "from app import db, create_app; app=create_app(); app.app_contex
 pytest
 ```
 Uses in-memory SQLite via fixtures (`tests/conftest.py`).
+
+## Docker
+Build and run the application in a container:
+
+```bash
+docker build -t flask-library-system .
+docker run --rm -p 5000:5000 flask-library-system
+```
+
+Open http://127.0.0.1:5000.
+
+The container creates the SQLite database automatically and seeds demo data when the database is empty.
+
+## CI/CD Pipeline
+This project includes a basic GitHub Actions pipeline in `.github/workflows/ci.yml`.
+
+The workflow runs on pushes to `main` and `devops-pipeline`, and on pull requests to `main`.
+
+Pipeline stages:
+- Checkout source code
+- Install Python dependencies
+- Run automated tests with `pytest`
+- Build the Docker image
+
+This demonstrates a simple CI/CD flow: development changes are pushed to Git, tests run automatically, and a deployable container image is built.
+
+## Infrastructure as Code
+Terraform configuration is available in `infra/terraform`.
+
+It uses the Docker provider to simulate deployment infrastructure locally by building the application image and running it as a Docker container.
+
+```bash
+cd infra/terraform
+terraform init
+terraform apply
+```
+
+By default, Terraform exposes the app at http://127.0.0.1:5001.
+
+To destroy the simulated infrastructure:
+
+```bash
+terraform destroy
+```
+
+## Version Control Workflow
+Recommended Git workflow for this project:
+
+```bash
+git checkout -b devops-pipeline
+git add .
+git commit -m "Add Docker containerization and CI pipeline"
+git push -u origin devops-pipeline
+```
+
+Then open a pull request from `devops-pipeline` into `main`.
 
 ## API Documentation
 - Markdown reference: `docs/api.md`

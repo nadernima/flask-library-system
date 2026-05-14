@@ -13,6 +13,15 @@ instance/
 # Migrations (generated)
 migrations/
 
+# Terraform local files
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+
 # IDE files
 .DS_Store
 .vscode/
